@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/_record"
+printf 'GIT_ALLOW_PROTOCOL=%s\n' "${GIT_ALLOW_PROTOCOL:-}" >>"$STATE/git-env"
+case "$1" in
+clone)
+    dir="${!#}"
+    mkdir -p "$dir/.git" "$dir/terraform" "$dir/ansible"
+    echo "- hosts: all" >"$dir/ansible/main.yml"
+    printf '%s' "${@: -2:1}" >"$dir/.git/origin"
+    ;;
+-C)
+    dir="$2"; shift 2
+    case "$1 ${2:-}" in
+    "remote get-url") cat "$dir/.git/origin" ;;
+    "rev-parse --short") echo abc1234 ;;
+    esac
+    ;;
+esac
+exit 0

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/_record"
+[[ -n "${RCLONE_FAIL:-}" ]] && exit 1
+exit 0

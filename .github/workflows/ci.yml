@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# This workflow only reads the repository. The tests stub every cloud CLI,
+# mysqldump, rclone and curl, so no credentials are needed or used.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Actions are pinned to a commit SHA so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Syntax check
+        run: for f in backup/*.sh cloudshell/*.sh; do bash -n "$f"; done
+
+      - name: ShellCheck (all severities)
+        run: shellcheck --version && shellcheck -x backup/*.sh cloudshell/*.sh tests/*.bats
+
+  test:
+    name: Tests (${{ matrix.os }})
+    # Ubuntu: GNU tar, bash 5. macOS: BSD tar, stock bash 3.2.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Bats
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            brew install bats-core
+          else
+            sudo apt-get update -q && sudo apt-get install -y -q bats
+          fi
+
+      - name: Versions
+        run: /bin/bash --version | head -1; bats --version; openssl version; tar --version | head -1
+
+      - name: Bats tests
+        # /bin first on purpose: on macOS that makes the scripts run on stock bash 3.2.
+        run: PATH="/bin:$PATH" bats --print-output-on-failure tests/

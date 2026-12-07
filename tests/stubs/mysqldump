@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/_record"
+# Record the option file's permissions while it is in use.
+for a in "$@"; do
+    case "$a" in
+    --defaults-extra-file=*) f="${a#*=}"; ls -l "$f" | cut -c1-10 >>"$STATE/mycnf-mode"; cat "$f" >>"$STATE/mycnf" ;;
+    esac
+done
+db="${!#}"
+[[ -n "${MYSQLDUMP_FAIL:-}" && "$db" == "$MYSQLDUMP_FAIL" ]] && { echo "mysqldump: Got error: 1049: Unknown database '$db'" >&2; exit 2; }
+echo "-- fake dump of $db"
