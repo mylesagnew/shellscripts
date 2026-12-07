@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/_record"
+if [[ ! -t 0 ]]; then cat >>"$STATE/curl-stdin"; fi
+[[ -n "${CURL_FAIL:-}" ]] && { echo "curl: (67) Access denied" >&2; exit 67; }
+exit 0

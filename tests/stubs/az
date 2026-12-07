@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/_record"
+[[ -n "${CLOUD_LOGGED_OUT:-}" ]] && exit 1
+printf 'Dev\n00000000-0000-0000-0000-000000000000\nops@example.com\n'

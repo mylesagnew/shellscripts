@@ -1,2 +1,10 @@
 # Local configuration — copy from .env.example, never commit
 .env
+
+# Backup output and Terraform state, if run inside the repo
+*.tgz
+*.tgz.enc
+*.sha256
+*.tfplan
+.terraform/
+terraform.tfstate*

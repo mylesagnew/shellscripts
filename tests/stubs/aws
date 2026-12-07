@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/_record"
+[[ -n "${CLOUD_LOGGED_OUT:-}" ]] && exit 255
+printf '123456789012\tarn:aws:iam::123456789012:user/ops\n'

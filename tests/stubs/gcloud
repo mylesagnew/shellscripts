@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/_record"
+[[ -n "${CLOUD_LOGGED_OUT:-}" ]] && { echo "(unset)"; exit 0; }
+case "$*" in *project*) echo my-project ;; *account*) echo ops@example.com ;; esac
