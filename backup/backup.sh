@@ -411,7 +411,7 @@ ftp_upload() {
         # The login goes to curl on stdin, so it never shows in `ps`.
         if ! printf 'user = %s\n' "$(quote_conf "${FTP_USER}:${FTP_PASS}")" |
             curl --config - --silent --show-error --fail \
-                --connect-timeout 30 --retry 3 --ftp-create-dirs "${tls[@]}" \
+                --connect-timeout 30 --retry 3 --ftp-create-dirs ${tls[@]+"${tls[@]}"} \
                 -T "$file" "ftp://${FTP_HOST}/${dir:+$dir/}" 2>>"$LOGFILE"; then
             err "FTP upload of $(basename "$file") failed (see $LOGFILE)."
             FAILED=$((FAILED + 1))
